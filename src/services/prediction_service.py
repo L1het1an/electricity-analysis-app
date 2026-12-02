@@ -31,9 +31,8 @@ class PredictionService:
         derived_season = months.map(MONTH_TO_SEASON)
         mismatches = int((clean_df["season"] != derived_season).sum())
         clean_df["season"] = derived_season
-        clean_df["household_size"] = (
-            clean_df.groupby("home_id")["household_size"].transform("mean").round().astype(int)
-        )
+        valid_size = clean_df["household_size"].where(clean_df["household_size"] > 0)
+        clean_df["household_size"] = valid_size.fillna(valid_size.median()).round().astype(int)
         clean_df = clean_df[clean_df["outdoor_temperature"].between(-30.0, 50.0)]
         stats = {"raw_rows": len(df), "cleaned_rows": len(clean_df), "season_fixed": mismatches}
         return clean_df, stats

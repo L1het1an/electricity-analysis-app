@@ -17,6 +17,12 @@ from src.models import User
 from src.services.prediction_service import PredictionService
 
 SEASONS: list[str] = ["Winter", "Spring", "Summer", "Fall"]
+SEASON_TEMP_RANGES: dict[str, tuple[float, float]] = {
+    "Winter": (-25.0, 15.0),
+    "Spring": (-5.0, 25.0),
+    "Summer": (10.0, 42.0),
+    "Fall": (-5.0, 25.0),
+}
 MODEL_OPTIONS: list[str] = ["Statsmodels OLS", "Scikit-learn HGB"]
 
 
@@ -153,6 +159,13 @@ def render_prediction_view(
                 appliance_name=appliance_name,
                 model_name=model_name,
             )
+            low, high = SEASON_TEMP_RANGES[season]
+            if not (low <= outdoor_temp <= high):
+                st.warning(
+                    f"Note: {outdoor_temp:.1f}°C is unusual for {season} "
+                    f"(typical European range: {low:.0f}°C to {high:.0f}°C). "
+                    "Prediction is still shown for exploration."
+                )
             st.success(f"Prediction completed for Home #{selected_home} ({model_name}).")
             st.metric("Predicted Energy Consumption", f"{predicted_kwh:.3f} kWh")
         except ValueError as exc:
